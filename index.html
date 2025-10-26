@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اختبار إلكتروني</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        direction: rtl;
+        font-weight: 900;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      #login-container {
+        max-width: 400px;
+        margin: 100px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border: 2px solid #007bff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 123, 255, 0.2);
+        text-align: center;
+        transition: all 0.3s ease-in-out;
+      }
+
+      #login-container label {
+        display: block;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 8px;
+        text-align: right;
+      }
+
+      #login-container input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      #login-container button {
+        width: 100%;
+        background-color: #007bff;
+        color: white;
+        padding: 12px 0;
+        font-size: 18px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      #login-container button:hover {
+        background-color: #0056b3;
+      }
+
+      #result {
+        margin-top: 20px;
+        text-align: right;
+      }
+
+      #timer {
+        font-size: 20px;
+        color: red;
+        font-weight: bold;
+      }
+
+      h2 {
+        font-size: 22px;
+        font-weight: 900;
+        color: #000000;
+      }
+
+      label {
+        font-size: 18px;
+        font-weight: 900;
+        color: #333333;
+      }
+
+      #next-button {
+        position: absolute;
+        left: 20px;
+        bottom: 20px;
+        padding: 10px 20px;
+        font-weight: 900;
+      }
+
+      .correct-answer {
+        color: green;
+        font-weight: 900;
+      }
+
+      .wrong-answer {
+        color: red;
+        font-weight: 900;
+      }
+
+      ul {
+        list-style-type: none;
+        padding: 0;
+      }
+
+      ul li {
+        margin-bottom: 15px;
+        background-color: #f0f4f8;
+        padding: 10px;
+        border-radius: 6px;
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+      }
+
+      #result h2,
+      #result h3,
+      #result p {
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+        text-align: right;
+      }
+
+      #retry-button {
+        padding: 10px 20px;
+        font-weight: bold;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>التدريب علي اختبارات الجهاز المركزى</h2>
+
+    <div id="login-container">
+      <label for="password">🔒 أدخل كلمة المرور:</label>
+      <input id="password" type="password" placeholder="مثال: 12345678" />
+      <label for="duration">⏳ حدد مدة الاختبار (بالدقائق):</label>
+      <input id="duration" type="number" value="5" min="1" />
+      <button onclick="checkPassword()">🚀 دخول</button>
+    </div>
+
+    <div class="hidden" id="quiz">
+      <div id="timer">5:00</div>
+      <div id="question-info">السؤال 1 من 20</div>
+      <form id="quizForm">
+        <div id="question-container"></div>
+        <button id="next-button" onclick="nextQuestion(event)" type="button">
+          التالي
+        </button>
+      </form>
+    </div>
+
+    <div class="hidden" id="result"></div>
+
+    <script>
+      const questions = [
+        {
+          question: "من أين يمكننا تغيير اسم حساب المستخدم؟",
+          options: ["الإعدادات", "اللوحة", "اسم الكمبيوتر", "لوحة التحكم"],
+          answer: "لوحة التحكم",
+          explanation:
+            "نغيّر اسم الحساب من لوحة التحكم لأنها تحتوي على إعدادات حسابات المستخدمين، ويمكن أيضًا تغييره من الإعدادات أو إدارة الكمبيوتر في بعض الإصدارات.",
+        },
+        {
+          question:
+            "ما هو نطاق حجم الخط المتوفر في شريط أدوات القائمة المنسدلة لحجم الخط في Word؟",
+          options: [
+            "من 10 إلى 70",
+            "من 10 إلى 100",
+            "من 5 إلى 75",
+            "من 8 إلى 72",
+          ],
+          answer: "من 8 إلى 72",
+          explanation:
+            "القيم الافتراضية لحجم الخط في Word تكون من 8 إلى 72، لكن يمكن إدخال قيم مخصصة يدويًا.",
+        },
+        {
+          question:
+            "تتكون الصورة الرقمية من مجموعة من نقاط ملوّنة صغيرة تُسمى بكسل (Pixel):",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation:
+            "الصورة تتكوّن من نقاط صغيرة جدًا اسمها بكسل، وكل بكسل يمثل لونًا معينًا.",
+        },
+        {
+          question: "كلما زادت سعة القرص الصلب زادت سرعة الجهاز:",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation:
+            "السعة تحدد كمية البيانات التي يمكن تخزينها، أما السرعة تعتمد على نوع القرص (SSD أو HDD).",
+        },
+        {
+          question: "هل يمكن حذف شريحة أثناء العرض التقديمي؟",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation: "لا يمكن حذف الشرائح أثناء العرض، فقط من وضع التحرير.",
+        },
+        {
+          question: "يمكن حذف أي شريحة من العرض التقديمي في وضع التحرير؟",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation: "يمكن حذف أو إضافة الشرائح بحرية في وضع التحرير.",
+        },
+        {
+          question: "يُستخدم برنامج Outlook للبحث داخل البريد الإلكتروني:",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation:
+            "Outlook يحتوي على شريط بحث للرسائل والمرفقات وجهات الاتصال.",
+        },
+        {
+          question: "يمكن إدخال نصوص وأرقام ومعادلات داخل الخلية في Excel:",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation:
+            "Excel يسمح بإدخال نصوص وأرقام ومعادلات داخل نفس الخلية.",
+        },
+        {
+          question: "ذاكرة الكاش توجد في:",
+          options: [
+            "القرص الصلب",
+            "لوحة المفاتيح",
+            "المعالج",
+            "الذاكرة العشوائية (RAM)",
+          ],
+          answer: "المعالج",
+          explanation:
+            "الكاش ميموري جزء من المعالج وتساعد على تسريع العمليات الحسابية.",
+        },
+        {
+          question: "الوقت والتاريخ يظهران على أي شريط في الكمبيوتر؟",
+          options: [
+            "شريط العنوان",
+            "شريط المهام",
+            "شريط القوائم",
+            "لوحة التشغيل",
+          ],
+          answer: "شريط المهام",
+          explanation: "الوقت والتاريخ يظهران في أسفل الشاشة على شريط المهام.",
+        },
+        {
+          question: "هل يمكن التحكم في سرعة عرض الشرائح في PowerPoint؟",
+          options: ["صح", "خطأ"],
+          answer: "صح",
+          explanation:
+            "يمكن التحكم في سرعة عرض الشرائح من تبويب الانتقالات أو من توقيت الشرائح.",
+        },
+        {
+          question:
+            "لو عندي نص باللون الأحمر وخلفية خضراء وأريد تكرار نفس التنسيق، أستخدم:",
+          options: [
+            "نسخ التنسيق (Format Painter)",
+            "قائمة تنسيق",
+            "الماكرو",
+            "لصق عادي",
+          ],
+          answer: "نسخ التنسيق (Format Painter)",
+          explanation: "نسخ التنسيق ينقل شكل النص فقط وليس محتواه.",
+        },
+        {
+          question: "لفتح ملف نستخدم مفتاح:",
+          options: ["Ctrl + O", "Shift + O", "Alt + O"],
+          answer: "Ctrl + O",
+          explanation:
+            "Ctrl + O هو الاختصار المعروف لفتح الملفات في أغلب البرامج.",
+        },
+        {
+          question: "أقصى عدد من الشرائح في PowerPoint هو 6000؟",
+          options: ["صح", "خطأ"],
+          answer: "خطأ",
+          explanation:
+            "لا يوجد حد ثابت، العدد يعتمد على قدرات الجهاز وحجم العرض التقديمي.",
+        },
+        {
+          question:
+            "عملية سحب ملف باستخدام الفأرة من موقعه الأصلي إلى سطح المكتب عندما يكون على نفس القرص تُسمّى:",
+          options: ["نسخ", "قص", "نقل", "إنشاء اختصار"],
+          answer: "نقل",
+          explanation:
+            "عند السحب داخل نفس القرص يتم نقل الملف، أما إلى قرص آخر فيتم نسخه.",
+        },
+        {
+          question: "كل مما يلي يساعد على تسريع الجهاز ما عدا:",
+          options: [
+            "تكبير حجم الذاكرة (RAM)",
+            "حذف الملفات غير الضرورية",
+            "تقليل المساحة المستخدمة على القرص",
+            "تصغير حجم الشاشة",
+          ],
+          answer: "تصغير حجم الشاشة",
+          explanation:
+            "تصغير الشاشة لا يؤثر على سرعة الجهاز، أما باقي الخيارات فهي تحسّن الأداء.",
+        },
+        {
+          question: "يتم إدراج جدول في برنامج Access من تبويب:",
+          options: ["إدراج", "الصفحة الرئيسية", "إنشاء", "عرض"],
+          answer: "إنشاء",
+          explanation:
+            "تبويب 'إنشاء' يحتوي على خيار إدراج الجداول والنماذج في Access.",
+        },
+        {
+          question: "يتم إدراج جدول في برنامج Excel من تبويب:",
+          options: ["إدراج", "الصفحة الرئيسية", "عرض", "تخطيط الصفحة"],
+          answer: "إدراج",
+          explanation: "تبويب 'إدراج' في Excel يحتوي على خيار الجدول (Table).",
+        },
+        {
+          question: "لو عايز تبحث عن مجلة علمية، فين المكان الأنسب للبحث؟",
+          options: ["Google News", "Google Scholar", "Facebook", "YouTube"],
+          answer: "Google Scholar",
+          explanation:
+            "Google Scholar مخصص للبحوث والمقالات والمجلات الأكاديمية.",
+        },
+        {
+          question: "لو عايز تنزل في الصفحة لتحت، تختار أي مما يلي؟",
+          options: ["التمرير لأعلى", "التمرير لأسفل", "تصغير", "إغلاق"],
+          answer: "التمرير لأسفل",
+          explanation: "التمرير لأسفل يُستخدم لعرض الجزء السفلي من الصفحة.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let timer;
+      let timeLeft;
+      let userAnswers = [];
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      function shuffleQuestions() {
+        shuffle(questions);
+        questions.forEach((q) => shuffle(q.options));
+      }
+
+      function checkPassword() {
+        const passwordInput = document.getElementById("password").value;
+        const durationInput =
+          parseInt(document.getElementById("duration").value) || 10;
+        timeLeft = durationInput * 60;
+
+        if (passwordInput === "27894") {
+          shuffleQuestions();
+          document.getElementById("login-container").classList.add("hidden");
+          document.getElementById("quiz").classList.remove("hidden");
+          document.getElementById("result").classList.add("hidden");
+          currentQuestion = 0;
+          score = 0;
+          userAnswers = [];
+          loadQuestion();
+          startTimer();
+        } else {
+          alert("🚫 المحاولة غير صحيحة! تأكد من كتابة كلمة السر بشكل دقيق.");
+        }
+      }
+
+      function loadQuestion() {
+        const questionContainer = document.getElementById("question-container");
+        questionContainer.innerHTML = `
+      <h2>${questions[currentQuestion].question}</h2>
+      ${questions[currentQuestion].options
+        .map(
+          (option) => `
+        <label>
+          <input type="radio" name="option" value="${option}" />
+          ${
+            option === questions[currentQuestion].answer
+              ? `<span class="correct">${option}</span>`
+              : option
+          }
+        </label><br>
+      `
+        )
+        .join("")}
+    `;
+        document.getElementById("question-info").textContent = `السؤال ${
+          currentQuestion + 1
+        } من ${questions.length}`;
+      }
+
+      function nextQuestion(event) {
+        event.preventDefault();
+        const selected = document.querySelector('input[name="option"]:checked');
+        if (!selected) return alert("اختر إجابة.");
+        userAnswers[currentQuestion] = selected.value;
+        if (selected.value === questions[currentQuestion].answer) score++;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          clearInterval(timer);
+          showResults();
+        }
+      }
+
+      function showResults(timeUp = false) {
+        document.getElementById("quiz").classList.add("hidden");
+        const resultDiv = document.getElementById("result");
+        resultDiv.classList.remove("hidden");
+
+        const percent = ((score / questions.length) * 100).toFixed(1);
+
+        let feedback = "";
+        if (percent == 100) {
+          feedback = "أنت بطل! برافو عليك 👏";
+        } else if (percent >= 80) {
+          feedback = "ممتاز! واضح إنك مذاكر كويس 💪";
+        } else if (percent >= 60) {
+          feedback = "كويس، بس محتاج تراجع شوية 🙂";
+        } else if (percent >= 40) {
+          feedback = "راجع الدروس تاني وحاول تركز أكتر 📚";
+        } else {
+          feedback = "ابدأ من الأول وراجع كويس، شد حيلك! 💡";
+        }
+
+        let warningMsg = "";
+        if (timeUp && currentQuestion < questions.length) {
+          warningMsg = `
+        <p style="color: red;">⏰ انتهى الوقت قبل إكمال جميع الأسئلة.</p>
+        <p>في المرة الجاية حاول تحل الأسئلة بشكل أسرع علشان تلحق تكمل 💡</p>
+      `;
+        }
+
+        let review = "<h3>مراجعة الإجابات:</h3><ul>";
+        questions.forEach((q, i) => {
+          const ua = userAnswers[i] || "لم يُجب";
+          const correct = q.answer;
+          const isCorrect = ua === correct;
+          review += `
+        <li>
+          <strong>السؤال ${i + 1}:</strong> ${q.question}<br>
+          إجابتك: <span class="${
+            isCorrect ? "correct-answer" : "wrong-answer"
+          }">${ua}</span><br>
+          الإجابة الصحيحة: <span class="correct-answer">${correct}</span><br>
+          <strong>التفسير:</strong> ${q.explanation || "لا يوجد تفسير."}
+        </li>
+      `;
+        });
+        review += "</ul>";
+
+        resultDiv.innerHTML = `
+      ${warningMsg}
+      <h2>نتيجة الاختبار</h2>
+      <p>${score} من ${questions.length} | النسبة: ${percent}%</p>
+      <p>${feedback}</p>
+      ${review}
+      <button id="retry-button" onclick="location.reload()">إعادة المحاولة</button>
+    `;
+      }
+
+      function startTimer() {
+        timer = setInterval(() => {
+          timeLeft--;
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = timeLeft % 60;
+          document.getElementById("timer").textContent = `${minutes}:${
+            seconds < 10 ? "0" : ""
+          }${seconds}`;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            alert("انتهى الوقت!");
+            showResults(true);
+          }
+        }, 1000);
+      }
+
+      document
+        .getElementById("quizForm")
+        .addEventListener("keypress", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            nextQuestion(event);
+          }
+        });
+    </script>
+  </body>
+</html>
